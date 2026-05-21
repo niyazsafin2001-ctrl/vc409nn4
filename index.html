@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeTutor — тьютор по программированию</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- Error toast -->
+  <div id="error-message" class="hidden"></div>
+
+  <!-- Header -->
+  <header class="header">
+    <h1>CodeTutor</h1>
+    <span id="task-counter">1 / 8</span>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Task description -->
+    <section class="card task-section">
+      <div class="card-header">Задача</div>
+      <h2 id="task-title">Загрузка...</h2>
+      <p id="task-description"></p>
+
+      <div class="task-detail">
+        <div class="task-detail-label">Заготовка</div>
+        <div id="task-template" class="task-detail-box"></div>
+      </div>
+
+      <div class="task-detail">
+        <div class="task-detail-label">Ожидаемое поведение</div>
+        <div id="task-tests" class="task-detail-box"></div>
+      </div>
+    </section>
+
+    <!-- Code input -->
+    <section class="card code-section">
+      <div class="card-header">Ваш код</div>
+      <textarea id="code-input" spellcheck="false" placeholder="Напишите код на Python..."></textarea>
+    </section>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button class="btn btn-primary" id="btn-submit">Проверить</button>
+      <button class="btn btn-secondary" id="btn-hint">Подсказка</button>
+      <span class="kbd-hint">Ctrl+Enter — проверить</span>
+
+      <div class="nav-group">
+        <button class="btn btn-nav" id="btn-prev">← Назад</button>
+        <button class="btn btn-nav" id="btn-next">Далее →</button>
+      </div>
+    </div>
+
+    <!-- Result -->
+    <section class="result-section">
+      <div id="result-panel" class="hidden">
+        <div id="result-icon"></div>
+        <div id="result-text"></div>
+
+        <div id="result-errors" class="result-list hidden">
+          <h4>Ошибки</h4>
+          <ul></ul>
+        </div>
+
+        <div id="result-hints" class="result-list hidden">
+          <h4>Рекомендации</h4>
+          <ul></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Character assistant (Clippy-style) -->
+  <div id="clippy" class="clippy idle">
+    <div class="clippy-bubble">
+      <p id="clippy-text">Привет! Я помогу с задачами</p>
+    </div>
+    <div class="clippy-body">
+      <svg viewBox="0 0 80 100" width="120" height="150" class="clippy-svg">
+        <defs>
+          <linearGradient id="body-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#cba6f7"/>
+            <stop offset="100%" stop-color="#b4befe"/>
+          </linearGradient>
+          <linearGradient id="shine" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="rgba(255,255,255,0.4)"/>
+            <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+          </linearGradient>
+        </defs>
+        <!-- Body -->
+        <ellipse cx="40" cy="55" rx="28" ry="33" fill="url(#body-grad)"/>
+        <ellipse cx="32" cy="42" rx="12" ry="10" fill="url(#shine)"/>
+        <!-- Cheeks -->
+        <circle cx="22" cy="57" r="5" fill="#f5c2e7" opacity="0.6"/>
+        <circle cx="58" cy="57" r="5" fill="#f5c2e7" opacity="0.6"/>
+        <!-- Arms -->
+        <path class="arm arm-left" d="M 14 50 Q 6 55 8 62" stroke="#b4befe" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path class="arm arm-right" d="M 66 50 Q 74 55 72 62" stroke="#b4befe" stroke-width="4" fill="none" stroke-linecap="round"/>
+
+        <!-- Face: idle -->
+        <g class="face face-idle">
+          <ellipse cx="30" cy="48" rx="6" ry="7" fill="white"/>
+          <ellipse cx="50" cy="48" rx="6" ry="7" fill="white"/>
+          <circle cx="32" cy="49" r="3" fill="#1e1e2e"/>
+          <circle cx="52" cy="49" r="3" fill="#1e1e2e"/>
+          <path d="M 34 61 Q 40 67 46 61" stroke="#1e1e2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Face: thinking -->
+        <g class="face face-thinking">
+          <ellipse cx="30" cy="46" rx="6" ry="7" fill="white"/>
+          <ellipse cx="50" cy="46" rx="6" ry="7" fill="white"/>
+          <circle cx="32" cy="47" r="3" fill="#1e1e2e"/>
+          <circle cx="52" cy="47" r="3" fill="#1e1e2e"/>
+          <path d="M 36 62 Q 40 59 44 62" stroke="#1e1e2e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Face: correct -->
+        <g class="face face-correct">
+          <path d="M 25 47 Q 30 42 35 47" fill="#1e1e2e"/>
+          <path d="M 45 47 Q 50 42 55 47" fill="#1e1e2e"/>
+          <path d="M 33 61 Q 40 72 47 61" stroke="#a6e3a1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Face: incorrect -->
+        <g class="face face-incorrect">
+          <ellipse cx="30" cy="50" rx="6" ry="7" fill="white"/>
+          <ellipse cx="50" cy="50" rx="6" ry="7" fill="white"/>
+          <circle cx="32" cy="52" r="3.5" fill="#1e1e2e"/>
+          <circle cx="52" cy="52" r="3.5" fill="#1e1e2e"/>
+          <path d="M 34 64 Q 40 59 46 64" stroke="#f38ba8" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+
+        <!-- Face: hint -->
+        <g class="face face-hint">
+          <ellipse cx="30" cy="48" rx="6" ry="7" fill="white"/>
+          <ellipse cx="50" cy="48" rx="6" ry="7" fill="white"/>
+          <circle cx="32" cy="49" r="3" fill="#1e1e2e"/>
+          <circle cx="53" cy="49" r="3" fill="#1e1e2e"/>
+          <path d="M 33 60 Q 40 65 47 60" stroke="#fab387" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+    <button class="clippy-close" id="clippy-close">&times;</button>
+  </div>
+
+  <!-- Loading overlay -->
+  <div id="loading-overlay" class="hidden">
+    <div class="spinner"></div>
+    <div id="loading-text">Проверяем код...</div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/config.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/tutor.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
